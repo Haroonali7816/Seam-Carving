@@ -99,9 +99,18 @@ void image_write_to_file(struct image* img, const char* filename) {
  * Compute the brightness of the image @p `img`.
  */
 uint8_t image_brightness(struct image* img) {
-    // TODO implement (assignment 3.1)
-    NOT_IMPLEMENTED;
-    UNUSED(img);
+    unsigned width = img->w;
+    unsigned height = img->h;
+    unsigned long total_brightness = 0;
+
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            struct pixel px = img->pixels[yx_index(x, y, width)];
+            unsigned int brightness = (px.r + px.b + px.g) / 3;
+            total_brightness += brightness;
+        }
+    }
+    return total_brightness / (width * height);
 }
 
 /**

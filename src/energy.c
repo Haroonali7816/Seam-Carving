@@ -16,10 +16,11 @@ uint32_t min(uint32_t a, uint32_t b) { return a < b ? a : b; }
  * green and blue) color components.
  * */
 inline uint32_t diff_color(struct pixel const a, struct pixel const b) {
-    // TODO implement (assignment 3.2)
-    NOT_IMPLEMENTED;
-    UNUSED(a);
-    UNUSED(b);
+    int diff_r = a.r - b.r;
+    int diff_b = a.b - b.b;
+    int diff_g = a.g - b.g;
+
+    return diff_r * diff_r + diff_b * diff_b + diff_g * diff_g;
 }
 
 /**
@@ -36,11 +37,43 @@ inline uint32_t diff_color(struct pixel const a, struct pixel const b) {
  */
 void calculate_energy(uint32_t* const energy, struct image* const img,
                       int const w) {
-    // TODO implement (assignment 3.2)
-    NOT_IMPLEMENTED;
-    UNUSED(energy);
-    UNUSED(img);
-    UNUSED(w);
+    int h = img->h;
+
+    for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            struct pixel p = img->pixels[yx_index(x, y, w)];
+            uint32_t eng = 0;
+
+            if (y > 0) {
+                struct pixel top = img->pixels[yx_index(x, y - 1, w)];
+                eng += diff_color(p, top);
+            }
+
+            if (x > 0) {
+                struct pixel left = img->pixels[yx_index(x - 1, y, w)];
+                eng += diff_color(p, left);
+            }
+
+            energy[yx_index(x, y, w)] = eng;
+        }
+    }
+    for (int y = 1; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            uint32_t min_above = energy[yx_index(x, y - 1, img->w)];
+
+            if (x > 0) {
+                uint32_t left = energy[yx_index(x - 1, y - 1, img->w)];
+                if (left < min_above) min_above = left;
+            }
+
+            if (x < w - 1 &&
+                energy[yx_index(x + 1, y - 1, img->w)] < min_above) {
+                min_above = energy[yx_index(x + 1, y - 1, img->w)];
+            }
+
+            energy[yx_index(x, y, w)] += min_above;
+        }
+    }
 }
 
 /**
@@ -53,12 +86,18 @@ void calculate_energy(uint32_t* const energy, struct image* const img,
  */
 int calculate_min_energy_column(uint32_t const* const energy, int const w0,
                                 int const w, int const h) {
-    // TODO implement (assignment 3.2)
-    NOT_IMPLEMENTED;
-    UNUSED(energy);
-    UNUSED(w0);
-    UNUSED(w);
-    UNUSED(h);
+    int smallest_x = 0;
+    uint32_t small_val = energy[yx_index(0, h - 1, w0)];
+
+    for (int x = 1; x < w; ++x) {
+        uint32_t val = energy[yx_index(x, h - 1, w0)];
+        if (val < small_val) {
+            small_val = val;
+            smallest_x = x;
+        }
+    }
+
+    return smallest_x;
 }
 
 /**
@@ -72,12 +111,21 @@ int calculate_min_energy_column(uint32_t const* const energy, int const w0,
 void calculate_optimal_path(uint32_t const* const energy, int const w0,
                             int const w, int const h, int x,
                             uint32_t* const seam) {
-    // TODO implement (assignment 3.2)
-    NOT_IMPLEMENTED;
-    UNUSED(energy);
-    UNUSED(w0);
-    UNUSED(w);
-    UNUSED(h);
-    UNUSED(x);
-    UNUSED(seam);
+    seam[h - 1] = x;
+    for (int y = h - 2; y >= 0; --y) {
+        int prev_x = seam[y + 1];
+        int smallest_x = prev_x;
+        uint32_t small_val = energy[yx_index(smallest_x, y, w0)];
+
+        if (prev_x > 0 && energy[yx_index(prev_x - 1, y, w0)] < smallest_x) {
+            smallest_x = prev_x - 1;
+            small_val = energy[yx_index(smallest_x, y, w0)];
+        }
+
+        if (prev_x < w - 1 && energy[yx_index(prev_x + 1, y, w0)] < small_val) {
+            smallest_x = prev_x + 1;
+        }
+
+        seam[y] = smallest_x;
+    }
 }

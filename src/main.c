@@ -5,34 +5,44 @@
 #include "argparser.h"
 #include "energy.h"
 #include "image.h"
+#include "indexing.h"
 #include "util.h"
 
 /**
  * Compute the brightness and print the statistics of @p `img`,
  * i.e. width, height & brightness.
  */
+
 void statistics(struct image* img) {
-    // TODO implement (assignment 3.1)
-    /* implement and use the function:
-     * `image_brightness`
-     */
-    NOT_IMPLEMENTED;
-    UNUSED(img);
+    unsigned int width = img->w;  // pointer to width
+    unsigned height = img->h;     // pointer to height
+    int brightness = image_brightness(img);
+
+    printf("width: %u\n", width);
+    printf("height: %u\n", height);
+    printf("brightness: %u\n", brightness);
 }
 
 /**
  * Find & print the minimal path of @p `img`.
  */
 void find_print_min_path(struct image* img) {
-    // TODO implement (assignment 3.2)
-    /* implement and use the functions:
-     * - `calculate_energy`
-     * - `calculate_min_energy_column`
-     * - `calculate_optimal_path`
-     * in `energy.c`
-     */
-    NOT_IMPLEMENTED;
-    UNUSED(img);
+    int w = img->w;
+    int h = img->h;
+
+    uint32_t* energy = malloc(w * h * sizeof(uint32_t));
+    uint32_t* seam = malloc(h * sizeof(uint32_t));
+
+    calculate_energy(energy, img, w);
+    int min_x = calculate_min_energy_column(energy, w, w, h);
+    calculate_optimal_path(energy, w, w, h, min_x, seam);
+
+    for (int y = 0; y < h; ++y) {
+        printf("%u\n", seam[y]);
+    }
+
+    free(energy);
+    free(seam);
 }
 
 /**
