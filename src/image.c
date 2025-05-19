@@ -89,10 +89,32 @@ struct image* image_read_from_file(const char* filename) {
  * file format.
  */
 void image_write_to_file(struct image* img, const char* filename) {
-    // TODO implement (assignment 3.3)
-    NOT_IMPLEMENTED;
-    UNUSED(img);
-    UNUSED(filename);
+    // we start by opening  the file in the write mode.
+    FILE* f = fopen(filename, "w");
+
+    // we start by writing the header of the file. P3
+
+    fprintf(f, "P3\n");
+
+    // we then print the width and height of the image.
+    fprintf(f, "%u %u\n", img->w, img->h);
+
+    // then we print the number 255.
+    fprintf(f, "255\n");
+
+    // now we print the red,blue and green pixels.
+
+    for (int y = 0; y < img->h; y++) {
+        for (int x = 0; x < img->w; x++) {
+            struct pixel p = img->pixels[yx_index(y, x, img->w)];
+
+            fprintf(f, "%u %u %u", p.r, p.g, p.b);
+        }
+
+        // now we end the row and print the last line.
+        fprintf(f, "\n");
+    }
+    fclose(f);
 }
 
 /**
@@ -122,9 +144,26 @@ uint8_t image_brightness(struct image* img) {
  */
 void carve_path(struct image* const img, int const w,
                 uint32_t const* const seam) {
-    // TODO implement (assignment 3.3)
-    NOT_IMPLEMENTED;
-    UNUSED(img);
-    UNUSED(w);
-    UNUSED(seam);
+    int height = img->h;
+    int width = img->w;
+
+    for (int y = 0; y < height; y++) {
+        int p_remove = seam[y];  // we get the x-coordinate of the pixel to be
+                                 // removed from this column.
+
+        // Now we move to task 2 of this part which is moving every pixel to
+        // left.
+        for (int x = p_remove; x < w - 1; x++) {
+            img->pixels[yx_index(y, x, width)] =
+                img->pixels[yx_index(y, x + 1, width)];
+        }
+        // finally we move to the last task of this part which is to set the
+        // last column as black pixels.
+
+        struct pixel* end_pixel = &img->pixels[yx_index(y, w - 1, width)];
+
+        end_pixel->r = 0;
+        end_pixel->b = 0;
+        end_pixel->g = 0;
+    }
 }

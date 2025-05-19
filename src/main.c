@@ -51,15 +51,35 @@ void find_print_min_path(struct image* img) {
  * column of black pixels appended to the right.
  */
 void find_and_carve_path(struct image* const img, int n) {
-    // TODO implement (assignment 3.3)
-    /* implement and use the functions from assignment 3.2 and:
-     * - `carve_path`
-     * - `image_write_to_file`
-     * in `image.c`.
-     */
-    NOT_IMPLEMENTED;
-    UNUSED(img);
-    UNUSED(n);
+    int height = img->h;
+    int width = img->w;
+    // we start the seam carving and keep the limit 'n' which is given.
+
+    for (int z = 0; z < n; z++) {
+        // we will allocate memory to energy and seam arrays.
+
+        uint32_t* energy = malloc(width * height * sizeof(uint32_t));
+        uint32_t* seam = malloc(height * sizeof(uint32_t));
+
+        // we now move on to calculate the total energy.
+        calculate_energy(energy, img, width);
+
+        // we now find the x co ordinate with the lowest energy.
+        int smallest_x =
+            calculate_min_energy_column(energy, img->w, width, height);
+
+        // now we find the optimal path.
+        calculate_optimal_path(energy, img->w, width, height, smallest_x, seam);
+
+        // we now remove the pixels and shift the remaining to the left.
+        carve_path(img, width, seam);
+
+        --width;
+
+        free(energy);
+        free(seam);
+    }
+    image_write_to_file(img, "out.ppm");
 }
 
 /**
