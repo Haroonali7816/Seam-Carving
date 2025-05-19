@@ -103,9 +103,9 @@ uint8_t image_brightness(struct image* img) {
     unsigned height = img->h;
     unsigned long total_brightness = 0;
 
-    for (int y = 0; y < height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            struct pixel px = img->pixels[yx_index(x, y, width)];
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            struct pixel px = img->pixels[yx_index(y, x, width)];
             unsigned int brightness = (px.r + px.b + px.g) / 3;
             total_brightness += brightness;
         }
